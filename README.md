@@ -2,6 +2,8 @@
 
 # ESPACK: Deterministic Runtime Composition + Self-Extracting ExternalObject Bundles for Adobe ExtendScript (ES3)
 
+See docs/PUBLIC-SURFACE.md for the developer contract.
+
 ## ExtendScript PACKer = E.S.PACK
 
 ### One build-time dependency resolver and one ES3 runtime control plane for flattening ES* libraries, optional native capabilities, and ExternalObject payloads into deterministic single-file `.jsx` distributions
@@ -738,6 +740,8 @@ ESPAK stands on the shoulders of the ExtendScript community:
 ## License
 
 GPL-3.0-or-later (family convention; identical text to eson/esb64). See [LICENSE](LICENSE).
+
+The developer contract is [docs/PUBLIC-SURFACE.md](docs/PUBLIC-SURFACE.md).
 
 ---
 
