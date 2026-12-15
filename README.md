@@ -1,6 +1,11 @@
 <div align="center">
 
-# ESPACK: Deterministic Runtime Composition + Self-Extracting ExternalObject Bundles for Adobe ExtendScript (ES3)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
+  <img src="assets/readme-hero/hero.svg" alt="ESPACK. Compose. Bundle. Distribute. An exploded stack of independently keyed modules assembles into a single self-contained artifact." width="100%">
+</picture>
+
+Deterministic Runtime Composition + Self-Extracting ExternalObject Bundles for Adobe ExtendScript (ES3)
 
 See docs/PUBLIC-SURFACE.md for the developer contract.
 
