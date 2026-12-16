@@ -1,0 +1,230 @@
+{
+  "repo": "espack",
+  "title": "ESPACK",
+  "subtitle": "Compose. Bundle. Distribute.",
+  "description": "Independent script modules and a native ExternalObject payload are assembled into one distributable. The runtime extracts the native payload; the design preview is an example of a consumer, not bundled artwork.",
+  "versions": {
+    "sieve": "15ce4ab6d9b5021e63f156a1c1683f36158a179f",
+    "phasor": "00c45d604b15c9178000f2b9d264e4b5a2deba2d"
+  },
+  "viewBox": [
+    0,
+    0,
+    1200,
+    400
+  ],
+  "duration": 10000,
+  "fps": 16,
+  "svgSha256": "d4b97b18b1ad9a23aa677afc98c2c7e45eae26697894f14fcf80aaa35447de6f",
+  "stillSha256": "7886ca0db15e754342a5ceb3d5e95e2c8d6e501ff990c6cd5a5a24743773d8c8",
+  "sieveReport": {
+    "strategy": "hybrid",
+    "objective": "playback",
+    "width": 320,
+    "height": 224,
+    "columns": 320,
+    "rows": 224,
+    "cells": 71680,
+    "intervals": 160,
+    "sampleCount": 11540480,
+    "durationMs": 10000,
+    "fps": 16,
+    "bytes": 1091677,
+    "staticCells": 58039,
+    "dynamicCells": 13641,
+    "changedCells": 35450,
+    "loopSeamCells": 0,
+    "cohorts": 1209,
+    "tracks": 234,
+    "paths": 234,
+    "geometryCopies": 38742,
+    "selectionScore": 2050141,
+    "candidateBytes": {
+      "cohorts": 673056,
+      "intervals": 771257,
+      "dyadic": 2096712,
+      "hybrid": 1091677
+    },
+    "candidateMetrics": {
+      "cohorts": {
+        "bytes": 673056,
+        "tracks": 1209,
+        "paths": 1209,
+        "geometryCopies": 13641,
+        "score": 5625120
+      },
+      "intervals": {
+        "bytes": 771257,
+        "tracks": 910,
+        "paths": 910,
+        "geometryCopies": 21190,
+        "score": 4498617,
+        "peakVisibleTracks": 275
+      },
+      "dyadic": {
+        "bytes": 2096712,
+        "tracks": 157,
+        "paths": 157,
+        "geometryCopies": 76352,
+        "score": 2739784,
+        "peakVisibleTracks": 6
+      },
+      "hybrid": {
+        "bytes": 1091677,
+        "tracks": 234,
+        "paths": 234,
+        "geometryCopies": 38742,
+        "score": 2050141,
+        "peakVisibleTracks": 66
+      }
+    },
+    "skippedCandidates": [
+      "frames"
+    ],
+    "skipReasons": {
+      "frames": "byte lower bound"
+    },
+    "frameError": "zero at sampled grid states",
+    "continuousError": "not certified"
+  },
+  "phasorReport": {
+    "status": "exact",
+    "guarantee": "structural-under-preconditions-not-browser-certified",
+    "effects": [
+      {
+        "target": "story-motion-1",
+        "property": "cx",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-1",
+        "property": "cy",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-1",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "cx",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "cy",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-3",
+        "property": "cx",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-3",
+        "property": "cy",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-3",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-4",
+        "property": "width",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-5",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      }
+    ],
+    "bytes": 3402
+  },
+  "design": {
+    "revision": 4,
+    "language": "NCM Illustrator-inspired semantic workflow",
+    "conceptualNotProtocolTrace": true,
+    "semanticDescription": "Independent script modules and a native ExternalObject payload are assembled into one distributable. The runtime extracts the native payload; the design preview is an example of a consumer, not bundled artwork.",
+    "artboard": [
+      320,
+      224
+    ],
+    "visibleText": "title and subtitle only",
+    "timeline": {
+      "in": [
+        0.05,
+        0.17
+      ],
+      "out": [
+        0.49,
+        0.68
+      ],
+      "event": [
+        0.17,
+        0.4
+      ],
+      "result": [
+        0.68,
+        0.82
+      ],
+      "traces": [
+        {
+          "points": [
+            [
+              173,
+              104
+            ],
+            [
+              195,
+              104
+            ]
+          ],
+          "start": 0.41,
+          "end": 0.55
+        }
+      ]
+    },
+    "proof": {
+      "components": [
+        "script",
+        "script",
+        "script",
+        "ExternalObject payload"
+      ],
+      "output": "single distributable; native extraction shown"
+    },
+    "stillPhase": 0.7125,
+    "cellPitch": 1
+  }
+}
