@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
-  <img src="assets/readme-hero/hero.svg" alt="ESPACK. Compose. Bundle. Distribute. An exploded stack of independently keyed modules assembles into a single self-contained artifact." width="100%">
+  <img src="assets/readme-hero/hero.svg" alt="ESPACK. Compose. Bundle. Distribute. Independent script modules and a native ExternalObject payload are assembled into one distributable. The runtime extracts the native payload; the design preview is an example of a consumer, not bundled artwork." width="100%">
 </picture>
 
 Deterministic Runtime Composition + Self-Extracting ExternalObject Bundles for Adobe ExtendScript (ES3)
