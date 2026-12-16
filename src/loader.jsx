@@ -5,7 +5,7 @@
  * Accelerator (1, shared across all espack bundles): __ACCEL_SUMMARY__
  * Cache dirs: payloads %LOCALAPPDATA%/<bundle name>, accelerator %LOCALAPPDATA%/espack (or __ACCEL_DIR__)
  * Runtime decode chunk: __CHUNK_SIZE__ base64 chars per pass (JSX lane; measured: linear atob, no engine wedge)
- * Accel-less bundles discover the shared accelerator at %LOCALAPPDATA%/espack/ESB64Native_v1.dll
+ * Accel-less bundles discover v3 in %LOCALAPPDATA%/espack/v3, then v2 in %LOCALAPPDATA%/espack
  * (materialized by any accel-carrying bundle) for native payload decode; absent -> JSX lane.
  */
 var ESPACK = (function () {
@@ -26,6 +26,7 @@ var ESPACK = (function () {
      native payload decode instead of the JSX lane. */
   var SHARED_ACCEL_NAME = "ESB64Native";
   var SHARED_ACCEL_VERSION = "2";
+  var SHARED_ACCEL_NEXT_VERSION = "3";
 
   var state = { mode: "es3", lib: null, lastError: "", extracted: {}, accelReady: false, accelLib: null, accelExtractMs: -1, nativeExtractMs: -1, payloadExtractMs: -1, loadMs: -1 };
   /* Public config must track the live shared registry. An idempotent loader
@@ -151,7 +152,12 @@ __ESB64_RUNTIME__
 
   function accelDir() {
     if (ACCEL_DIR_OVERRIDE) return String(ACCEL_DIR_OVERRIDE).replace(/\\/g, "/");
-    return defaultCacheDir("espack");
+    var dir = defaultCacheDir("espack");
+    // v2 remains at the historical location. New versions use their own
+    // directory so either generation's extraction GC cannot delete the other.
+    if (ACCEL_NAME === SHARED_ACCEL_NAME && Number(ACCEL_VERSION) >= 3)
+      return pathJoin(dir, "v" + ACCEL_VERSION);
+    return dir;
   }
 
   function payloadPath(i) { return pathJoin(payloadCacheDir(i), PAYLOADS[i].fileName); }
@@ -162,7 +168,16 @@ __ESB64_RUNTIME__
     return PAYLOADS[i].dir ? String(PAYLOADS[i].dir) : cacheDir();
   }
   function accelFileName() { return ACCEL_NAME + "_v" + ACCEL_VERSION + ".dll"; }
-  function sharedAccelPath() { return pathJoin(accelDir(), SHARED_ACCEL_NAME + "_v" + SHARED_ACCEL_VERSION + ".dll"); }
+  function legacySharedAccelPath() {
+    var dir = ACCEL_DIR_OVERRIDE ? accelDir() : defaultCacheDir("espack");
+    return pathJoin(dir, SHARED_ACCEL_NAME + "_v" + SHARED_ACCEL_VERSION + ".dll");
+  }
+  function sharedAccelPath() {
+    var dir = ACCEL_DIR_OVERRIDE ? accelDir() : pathJoin(defaultCacheDir("espack"), "v" + SHARED_ACCEL_NEXT_VERSION);
+    var newer = pathJoin(dir, SHARED_ACCEL_NAME + "_v" + SHARED_ACCEL_NEXT_VERSION + ".dll");
+    try { var f = new File(newer); if (f.exists && f.length > 0) return newer; } catch (ignore) {}
+    return legacySharedAccelPath();
+  }
   function accelPath() {
     if (hasAccel()) return pathJoin(accelDir(), accelFileName());
     return sharedAccelPath();
@@ -306,11 +321,16 @@ __ESB64_RUNTIME__
   }
 
   /* Accel-less bundle: reuse the shared accelerator at the canonical path
-     (%LOCALAPPDATA%/espack/ESB64Native_v1.dll). Fail-open: a missing file, a
+     (v3 in a versioned subdirectory, then v2 in the original directory). Fail-open: a missing file, a
      load failure, or a non-accelerator DLL at that path all keep the JSX lane
      with the reason surfaced. */
   function loadSharedAccel() {
     var p = sharedAccelPath();
+    if (loadSharedAccelAt(p)) return true;
+    var legacy = legacySharedAccelPath();
+    return p !== legacy && loadSharedAccelAt(legacy);
+  }
+  function loadSharedAccelAt(p) {
     try {
       var f = new File(p);
       if (!f.exists || f.length === 0) {
