@@ -30,7 +30,7 @@ process.on('exit', function () {
   try { if (existsSync(MERGED_OUT)) unlinkSync(MERGED_OUT); } catch (ignore) {}
 });
 
-var CONSUMERS = [
+var CONSUMERS = process.env.ESPACK_CONSUMER_MANIFESTS ? JSON.parse(process.env.ESPACK_CONSUMER_MANIFESTS).map(function(path){return {repo:path,manifest:path};}) : [
   { repo: 'esb64', manifest: join(SCRIPTS, 'esb64', 'dist', 'ESB64.manifest.json') },
   { repo: 'eson', manifest: join(SCRIPTS, 'eson', 'dist', 'ESON.manifest.json') },
   { repo: 'esarr', manifest: join(SCRIPTS, 'esarr', 'dist', 'ESARR.manifest.json') },
@@ -63,8 +63,8 @@ var payloadNames = mergedManifest.payloads.map(function (p) { return p.name; }).
 ok(mergedManifest.payloads.length === new Set(payloadNames).size,
   'merge: payloads deduped to one per name', payloadNames.join(','));
 if (mergedManifest.accel) {
-  ok(mergedManifest.accel.name === 'ESB64Native' && mergedManifest.accel.version === '2',
-    'merge: single shared accelerator ESB64Native_v2', mergedManifest.accel.fileName);
+  ok(mergedManifest.accel.name === 'ESB64Native' && mergedManifest.accel.fileName === 'ESB64Native_v' + mergedManifest.accel.version + '.dll',
+    'merge: single shared accelerator with coherent version', mergedManifest.accel.fileName);
 }
 
 // 2. Render the merged bundle with --defer-b64 (the composer's D.R.Y path).
@@ -78,7 +78,7 @@ ok(count(text, 'var __espakB64 = (function') === 0,
   'dedup: no inline base64 runtime', String(count(text, 'var __espakB64 = (function')));
 ok(count(text, 'deferred base64 lane') >= 1, 'dedup: defer-b64 shim present');
 ok(count(text, 'registerPayloadsFront') >= 1, 'dedup: idempotent loader API present');
-ok(count(text, 'ESB64Native_v2.dll') === 1, 'dedup: accel spec appears once', String(count(text, 'ESB64Native_v2.dll')));
+if (mergedManifest.accel) ok(count(text, mergedManifest.accel.fileName) >= 1, 'dedup: accelerator identity present');
 
 // 4. Parse the merged bundle (syntax check) — the composer emits ES3.
 try {

@@ -35,7 +35,7 @@ import {
   validateLibraryManifestFields
 } from './espack-libraries.mjs';
 
-var VERSION = '0.5.0';
+var VERSION = '0.5.1';
 var CHUNK_SIZE = 24576; // measured on Illustrator 30.6.0: atob decode is linear
 // (~1 us/base64 char, no engine wedge through 64K passes); 24K is conservative.
 
@@ -43,6 +43,7 @@ var ROOT = dirname(fileURLToPath(import.meta.url));
 var TEMPLATE = join(ROOT, 'src', 'loader.jsx');
 var DEFAULT_RUNTIME = join(ROOT, 'vendor', 'esb64-runtime.js');
 var DEFAULT_ACCEL = join(ROOT, 'vendor', 'ESB64Native.dll');
+var VENDOR_PROVENANCE = JSON.parse(readFileSync(join(ROOT, 'vendor', 'esb64-provenance.json'), 'utf8'));
 
 // ESTC packaging gate: the inlined esb64 runtime MUST pass the ExtendScript JSX
 // gate (no esbuild module/descriptor helpers, no persistent polyfill preludes
@@ -104,7 +105,7 @@ function usage() {
 }
 
 function parseArgs(argv) {
-  var out = { embeds: [], out: null, name: null, dllVersion: '1', cacheDir: undefined, accel: undefined, accelVersion: '1', accelDir: '', manifestOut: null, standalone: false, deferB64: false, quiet: false };
+  var out = { embeds: [], out: null, name: null, dllVersion: '1', cacheDir: undefined, accel: undefined, accelVersion: undefined, accelDir: '', manifestOut: null, standalone: false, deferB64: false, quiet: false };
   for (var i = 2; i < argv.length; i++) {
     var a = argv[i];
     if (a === '--embed') out.embeds.push(argv[++i]);
@@ -341,6 +342,7 @@ export function renderBundle(opts) {
   var runtime = null;
   if (!opts.deferB64) {
     runtime = readFileSync(runtimePath, 'utf8');
+    if (runtimePath === DEFAULT_RUNTIME && sha256Bytes(readFileSync(runtimePath)) !== VENDOR_PROVENANCE.runtimeSHA256) throw new Error('espack: vendored runtime identity mismatch');
     // Fail closed: never inline an Illustrator-incompatible esbuild runtime.
     assertRuntimeCompatible('inlined esb64 runtime (' + runtimePath + ')', runtime);
   }
@@ -354,7 +356,16 @@ export function renderBundle(opts) {
   // entirely (single-base64 policy: the loader uses the host's $.global.ESB64).
   var runtimeWrapper = opts.deferB64
     ? DEFERRED_B64_RUNTIME
-    : 'var __espakB64 = (function () {\n' + runtime + '\nreturn ESB64;\n}());';
+    : [
+      'var __espakB64 = (function () {',
+      'var __espakG = null; try { if (typeof $ !== "undefined" && $.global) __espakG = $.global; } catch (e) {}',
+      'if (!__espakG) __espakG = (function () { return this; })();',
+      'var __espakNames = ["ESB64", "atob", "btoa"], __espakSaved = [], __espakI;',
+      'for (__espakI = 0; __espakI < __espakNames.length; __espakI++) __espakSaved[__espakI] = [Object.prototype.hasOwnProperty.call(__espakG, __espakNames[__espakI]), __espakG[__espakNames[__espakI]]];',
+      'try {', runtime, 'return ESB64;',
+      '} finally { for (__espakI = 0; __espakI < __espakNames.length; __espakI++) { if (__espakSaved[__espakI][0]) __espakG[__espakNames[__espakI]] = __espakSaved[__espakI][1]; else try { delete __espakG[__espakNames[__espakI]]; } catch (e) { __espakG[__espakNames[__espakI]] = void 0; } } }',
+      '}());'
+    ].join('\n');
 
   var payloadSummary = payloads.length
     ? payloads.map(function (p) { return p.fileName + ' (' + p.len + ' B)'; }).join(', ')
@@ -422,11 +433,16 @@ export function build(options) {
     if (existsSync(discovered)) accelPath = discovered;
   }
   if (accelPath !== undefined && accelPath !== false) {
-    var spec = resolveEmbedSpec(accelPath, opts.accelVersion || '1');
+    var spec = resolveEmbedSpec(accelPath, opts.accelVersion || (String(accelPath) === DEFAULT_ACCEL ? VENDOR_PROVENANCE.acceleratorVersion : '1'));
     if (!existsSync(spec.path)) throw new Error('espack: accelerator DLL not found: ' + spec.path);
     var st = statSync(spec.path);
     if (!st.isFile()) throw new Error('espack: not a file: ' + spec.path);
     var bytes = readFileSync(spec.path);
+    if (spec.path === DEFAULT_ACCEL && sha256Bytes(bytes) !== VENDOR_PROVENANCE.dllSHA256) throw new Error('espack: vendored accelerator identity mismatch');
+    if (sha256Bytes(bytes) === VENDOR_PROVENANCE.dllSHA256) {
+      if (opts.accelVersion === undefined && String(accelPath) === spec.path) spec.version = VENDOR_PROVENANCE.acceleratorVersion;
+      if (String(spec.version) !== VENDOR_PROVENANCE.acceleratorVersion) throw new Error('espack: released accelerator bytes require version ' + VENDOR_PROVENANCE.acceleratorVersion);
+    }
     accel = {
       name: sanitize(basename(spec.path, extname(spec.path)), 'ESB64Native'),
       version: sanitize(spec.version, '1'),

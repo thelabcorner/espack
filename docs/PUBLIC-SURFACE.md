@@ -10,7 +10,7 @@ ESPACK packs one shared ESB64 accelerator and any number of payload DLLs or arbi
 - Nested loaders or accelerators in composed distributions.
 
 ## Version and License
-Version 0.5.0 (espack-build.mjs). License GPL-3.0-or-later (LICENSE).
+Version 0.5.1 (espack-build.mjs). License GPL-3.0-or-later (LICENSE).
 
 ## Commands
 - `npm install` (dev dependencies only)
@@ -27,7 +27,7 @@ Version 0.5.0 (espack-build.mjs). License GPL-3.0-or-later (LICENSE).
 --dll-version <v>
 --cache-dir <path>
 --accel <dll> | --no-accel
---accel-version <v>
+--accel-version <v> (vendored ESB64 v3 identity is inferred; conflicting explicit identity rejected)
 --accel-dir <path>
 --manifest-out <json>
 --standalone (adds #target illustrator)

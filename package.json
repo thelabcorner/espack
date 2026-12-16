@@ -1,6 +1,6 @@
 {
   "name": "espack",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "ESPACK - deterministic runtime/library composition and self-extracting ExternalObject bundles for ExtendScript (ES3).",
   "type": "module",
   "main": "espack-build.mjs",

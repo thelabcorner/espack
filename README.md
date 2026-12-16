@@ -304,7 +304,7 @@ UTF-8 facade bytes plus the contract needed to resolve and activate it:
 {
   "format": "espack-manifest",
   "version": 2,
-  "composer": { "name": "espack", "version": "0.5.0" },
+  "composer": { "name": "espack", "version": "0.5.1" },
   "libraries": [{
     "id": "eslog",
     "version": "0.2.0",
@@ -533,7 +533,7 @@ ESPAK.attach({
 ```
 
 If you need a ready-made full facade, esb64's own accelerated bundle
-(`ESB64.accel.jsx`, shipped in ESB64 v1.3.0) is the reference
+(`ESB64.accel.jsx`, shipped in ESB64 v1.4.0) is the reference
 implementation of this exact pattern.
 
 #### The capability switch (`attach`)
@@ -751,3 +751,7 @@ The developer contract is [docs/PUBLIC-SURFACE.md](docs/PUBLIC-SURFACE.md).
 ---
 
 <p align="center"><small>ESPACK: ExtendScript Packer. Built for the engine, measured on the engine, single-file by construction.</small></p>
+
+## ESB64 1.4.0 composition
+
+The vendored runtime and native accelerator are pinned by vendor/esb64-provenance.json. The v3 accelerator occupies its own cache directory, while v2 keeps its historical path; neither generation garbage-collects the other. A default build uses v3, and the packer refuses to label released v3 bytes with a different version. Mixed accelerator identities in one composed manifest remain hard conflicts: regenerate dependent manifests against the same release. The optional explicit consumer-manifest test input ESPACK_CONSUMER_MANIFESTS is a JSON array of paths.

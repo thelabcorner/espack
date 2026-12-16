@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 
 var ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -69,6 +70,12 @@ function assertRuntimeCompatible(label, text) {
   }
 }
 
+var receipt = JSON.parse(readFileSync(join(ROOT, 'vendor', 'esb64-provenance.json'), 'utf8'));
+var digest = function(bytes){return createHash('sha256').update(bytes).digest('hex');};
+Object.keys(SOURCES).forEach(function(name){
+  var expected = name === 'ESB64Native.dll' ? receipt.dllSHA256 : receipt.runtimeSHA256;
+  if (!existsSync(SOURCES[name]) || digest(readFileSync(SOURCES[name])) !== expected) throw new Error('espack-vendor-sync: release provenance mismatch for '+name+'; update the receipt from a coherent upstream release first');
+});
 var checkOnly = process.argv.includes('--check');
 var quiet = process.argv.includes('--quiet');
 

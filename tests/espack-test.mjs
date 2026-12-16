@@ -365,7 +365,7 @@ test('loader: extract writes byte-exact DLL, load reaches native, attach swaps',
   runBundle(sandbox, r);
   var ESPAK = sandbox.ESPAK;
   assert.ok(ESPAK, 'ESPAK installed on $.global');
-  assert.strictEqual(ESPAK.version, '0.5.0');
+  assert.strictEqual(ESPAK.version, '0.5.1');
   assert.strictEqual(ESPAK.config.payloads.length, 1);
   assert.strictEqual(ESPAK.config.payloads[0].fileName, 'FakeDll_v1.dll');
   assert.strictEqual(ESPAK.config.accel, null, 'no accel in bundle');
@@ -778,6 +778,34 @@ test('loader: multi-payload bundle - load by index and name', function () {
   assert.ok(/unknown payload/.test(bad.error));
 });
 
+test('loader: v3 cache coexists with v2 in either install order', function () {
+  for(var order=0;order<2;order++){
+    var root=mkdtempSync(join(TMP,'sandbox-'));
+    var v2=buildOnce({name:'legacy',accel:true,accelVersion:'2',accelBytes:DLL_2});
+    var v3=buildOnce({name:'current',accel:true,accelVersion:'3',accelBytes:DLL_3});
+    var sandbox=makeSandbox(root,{env:{LOCALAPPDATA:root}});
+    runBundle(sandbox,order?v3:v2);assert.ok(sandbox.ESPAK.load(0).ok);
+    runBundle(sandbox,order?v2:v3);assert.ok(sandbox.ESPAK.load(0).ok);
+    assert.deepStrictEqual(readFileSync(join(root,'espack','ESB64Native_v2.dll')),DLL_2);
+    assert.deepStrictEqual(readFileSync(join(root,'espack','v3','ESB64Native_v3.dll')),DLL_3);
+    var probe=buildOnce({name:'discovery'});var fresh=makeSandbox(root,{env:{LOCALAPPDATA:root}});runBundle(fresh,probe);
+    assert.strictEqual(fresh.ESPAK.extract(0).lane,'native');
+  }
+});
+test('packer: auto vendor accelerator uses v3 identity',function(){
+  var dir=mkdtempSync(join(TMP,'auto-'));var r=build({embed:writeDll(dir,'Test.dll',DLL_1),out:join(dir,'out.jsx')});
+  assert.strictEqual(r.accel.version,'3');assert.strictEqual(r.accel.fileName,'ESB64Native_v3.dll');
+});
+test('packer: inlined codec cannot replace an installed full ESB64 facade',function(){
+  var root=mkdtempSync(join(TMP,'sandbox-'));var sandbox=makeSandbox(root,{env:{LOCALAPPDATA:root}});
+  var full={atob:function(s){return Buffer.from(s,'base64').toString('latin1');},utf8Decode:function(s){return s;}};
+  var atob=function(){return 'host';};var btoa=function(){return 'host';};
+  sandbox.ESB64=full;sandbox.atob=atob;sandbox.btoa=btoa;
+  runBundle(sandbox,buildOnce({name:'codec-isolation'}));
+  assert.strictEqual(sandbox.ESB64,full);assert.strictEqual(sandbox.atob,atob);assert.strictEqual(sandbox.btoa,btoa);
+  runBundle(sandbox,buildOnce({name:'codec-isolation2'}));
+  assert.strictEqual(sandbox.ESB64,full);assert.strictEqual(sandbox.atob,atob);assert.strictEqual(sandbox.btoa,btoa);
+});
 // ---- shared-accel discovery (accel-less bundles) ------------------------------
 
 test('loader: accel-less bundle discovers the shared accelerator and decodes natively', function () {
